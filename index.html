@@ -149,6 +149,7 @@ td.bad{color:var(--red)}td.ok{color:var(--ok)}
   <div class="set">
     <label>الدقة <select id="acc"><option value="1">دقيق</option><option value="0">سريع</option></select></label>
     <label><input type="checkbox" id="voice" checked> عدّ بالصوت</label>
+    <label><input type="checkbox" id="noLegs"> استثني تمارين الرجلين مؤقتاً</label>
     <label>الكاميرا <select id="camSel"><option value="user">الأمامية</option><option value="environment">الخلفية</option></select></label>
     <label>نهاية المجموعة بعد <select id="idle"><option value="5" selected>٥ ثواني</option><option value="8">٨ ثواني</option><option value="12">١٢ ثانية</option></select> توقّف</label>
   </div>
@@ -273,14 +274,19 @@ $('days').innerHTML=PLAN.map((p,i)=>`<button data-i="${i}"><b>${p.d}</b><small c
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||running)return;day=+b.dataset.i;$('dayNote').textContent='';cur=firstOpen();render()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||(running&&mode!=='live'))return;cur=+b.dataset.i;if(running){reset()}render()});
 
-function firstOpen(){const p=prog(),i=PLAN[day].x.findIndex((e,k)=>(p[k]||[]).length<total(e));return i<0?0:i}
+const LEG=new Set(['Smith Squat','Cable Hamstring Curl','Smith Standing Calf Raise']);
+const skip=e=>$('noLegs').checked&&LEG.has(e[0]);
+function firstOpen(){const p=prog(),X=PLAN[day].x,i=X.findIndex((e,k)=>!skip(e)&&(p[k]||[]).length<total(e));return i>=0?i:Math.max(0,X.findIndex(e=>!skip(e)))}
+try{$('noLegs').checked=localStorage.getItem('coach-nolegs')==='1'}catch(e){}
+$('noLegs').addEventListener('change',()=>{try{localStorage.setItem('coach-nolegs',$('noLegs').checked?'1':'0')}catch(e){}
+ if(skip(ex())){cur=firstOpen();if(running)reset()}render()});
 
-function render(){const P=PLAN[day],p=prog();
+function render(){const P=PLAN[day],p=prog();if(skip(ex()))cur=firstOpen();
  for(const b of $('days').children)b.setAttribute('aria-pressed',+b.dataset.i===day);
  $('dayTitle').textContent=P.d+' | ';$('dayTitle').insertAdjacentHTML('beforeend',`<span class="en">${P.t}</span>`);
- const ws=P.x.reduce((a,e)=>a+e[1],0),done=P.x.reduce((a,e,k)=>a+Math.min((p[k]||[]).length,total(e)),0),all=P.x.reduce((a,e)=>a+total(e),0);
- $('daySum').textContent=`${ws} مجموعة عمل · تقريباً ${P.time} دقيقة · خلصت ${done} من ${all}`;
- $('list').innerHTML=P.x.map((e,k)=>{const n=(p[k]||[]).length,t=total(e);
+ const on=(e)=>!skip(e),ws=P.x.reduce((a,e)=>a+(on(e)?e[1]:0),0),done=P.x.reduce((a,e,k)=>a+(on(e)?Math.floor(Math.min((p[k]||[]).length,total(e))/(e[7]?2:1)):0),0),all=ws,hid=P.x.filter(skip).length;
+ $('daySum').textContent=`${ws} مجموعة عمل · خلصت ${done} من ${all}`+(hid?` · تمارين الرجلين مستثناة مؤقتاً`:` · تقريباً ${P.time} دقيقة`);
+ $('list').innerHTML=P.x.map((e,k)=>{if(skip(e))return '';const n=(p[k]||[]).length,t=total(e);
   return `<button class="ex${n>=t?' done':''}" data-i="${k}" aria-current="${k===cur}"><b>${e[0]}</b><span class="dots">${Array.from({length:t},(_,j)=>`<i class="${j<n?'d':''}"></i>`).join('')}</span><small>${e[1]} × ${e[2]}${e[7]?' لكل جهة':''} · ${e[3]} · راحة ${e[4]}</small></button>`}).join('');
  const e=ex(),r=rule(),n=(p[cur]||[]).length,t=total(e);
  $('curName').textContent=e[0];
