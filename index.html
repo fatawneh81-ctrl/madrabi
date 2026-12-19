@@ -134,6 +134,7 @@ body.live .stage{aspect-ratio:auto!important;height:76vh}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#e8e3da;transition:transform .2s}
 .sw:checked{background:linear-gradient(135deg,var(--gold2),var(--goldd))}
 .sw:checked::after{transform:translateX(20px);background:#16120a}
+.row input[type=text]{width:150px;min-height:40px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--s2);padding:6px 10px;text-align:right}
 .row select{min-height:40px;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--s2);padding:6px 10px}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
 th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
@@ -180,8 +181,9 @@ td.bad{color:var(--warn)}td.ok{color:var(--ok)}
   </div>
 
   <div class="card"><h3>Preferences</h3>
+    <label class="row">Your name<input id="myName" type="text" autocomplete="given-name" placeholder="e.g. Faris" maxlength="24"></label>
     <label class="row">Start music with the workout<input type="checkbox" class="sw" id="mAuto"></label>
-    <label class="row">Count reps out loud<input type="checkbox" class="sw" id="voice" checked></label>
+    <label class="row">Voice coach (greeting, exercise names, rep count)<input type="checkbox" class="sw" id="voice" checked></label>
     <label class="row">Skip leg exercises for now<input type="checkbox" class="sw" id="noLegs"></label>
     <label class="row">Camera<select id="camSel"><option value="user">Front</option><option value="environment">Back</option></select></label>
     <label class="row">End a set after resting<select id="idle"><option value="5" selected>5 seconds</option><option value="8">8 seconds</option><option value="12">12 seconds</option></select></label>
@@ -310,7 +312,7 @@ function pickDefault(){const w=new Date().getDay();let i=PLAN.findIndex(p=>p.wd=
  return i}
 $('days').innerHTML=PLAN.map((p,i)=>`<button data-i="${i}"><b>${p.d}</b><small>${p.t}</small></button>`).join('');
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||running)return;day=+b.dataset.i;$('dayNote').textContent='';isToday=PLAN[day].wd===new Date().getDay();cur=firstOpen();render()});
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||(running&&mode!=='live'))return;cur=+b.dataset.i;if(running){reset()}render()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||(running&&mode!=='live'))return;cur=+b.dataset.i;if(running){reset();say(ex()[0])}render()});
 
 const LEG=new Set(['Smith Squat','Cable Hamstring Curl','Smith Standing Calf Raise']);
 const skip=e=>$('noLegs').checked&&LEG.has(e[0]);
@@ -451,7 +453,7 @@ function finishSet(){
  const p=prog();(p[cur]=p[cur]||[]).push({n:R.length,g});store.set(pkey(),p);
  logHist();
  if(p[cur].length<total(e))startRest(e[5]);
- else{const nx=firstOpen();if(nx!==cur&&(p[nx]||[]).length<total(PLAN[day].x[nx])){say('Exercise complete');msg($('msg').textContent+' Exercise complete. Next: '+PLAN[day].x[nx][0]+'.');cur=nx;startRest(e[5],'Next: '+PLAN[day].x[nx][0]+'. '+RULE[PLAN[day].x[nx][6]].tip)}
+ else{const nx=firstOpen();if(nx!==cur&&(p[nx]||[]).length<total(PLAN[day].x[nx])){say('Exercise complete. Next up: '+PLAN[day].x[nx][0]);msg($('msg').textContent+' Exercise complete. Next: '+PLAN[day].x[nx][0]+'.');cur=nx;startRest(e[5],'Next: '+PLAN[day].x[nx][0]+'. '+RULE[PLAN[day].x[nx][6]].tip)}
   else{say('Great work. Session complete');msg($('msg').textContent+' Session complete — great work.');if(mode==='live')setTimeout(()=>stop(true),1500)}}
  render()}
 $('stop').addEventListener('click',()=>stop());
@@ -465,7 +467,13 @@ function endRest(){clearInterval(restI);restI=null;$('rest').classList.remove('s
 $('skip').addEventListener('click',endRest);
 
 $('pick').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)begin('video',f)});
+function greet(){const n=($('myName').value||'').trim(),e=ex(),t=total(e),k=(prog()[cur]||[]).length,h=new Date().getHours();
+ const part=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+ return `${part}${n?', '+n:''}. Today is ${PLAN[day].t}. Let's begin with ${e[0]}. Set ${Math.min(k+1,t)} of ${t}, target ${e[2].replace('-',' to ')} reps.`}
+try{$('myName').value=localStorage.getItem('coach-name')||''}catch(e){}
+$('myName').addEventListener('input',()=>{try{localStorage.setItem('coach-name',$('myName').value.trim())}catch(e){}});
 $('live').addEventListener('click',async()=>{
+ say(greet());
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:$('camSel').value,width:{ideal:720}},audio:false});begin('live',stream)}
  catch(e){msg('The camera couldn\u2019t start. Allow camera access for this site in your browser settings, then try again.')}});
 
