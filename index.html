@@ -180,7 +180,7 @@ td.bad{color:var(--warn)}td.ok{color:var(--ok)}
   </div>
 
   <div class="card"><h3>Preferences</h3>
-    <label class="row">Start music with the workout<input type="checkbox" class="sw" id="mAuto" checked></label>
+    <label class="row">Start music with the workout<input type="checkbox" class="sw" id="mAuto"></label>
     <label class="row">Count reps out loud<input type="checkbox" class="sw" id="voice" checked></label>
     <label class="row">Skip leg exercises for now<input type="checkbox" class="sw" id="noLegs"></label>
     <label class="row">Camera<select id="camSel"><option value="user">Front</option><option value="environment">Back</option></select></label>
@@ -502,6 +502,8 @@ const M={ac:null,on:false,tm:null,
 $('mPlay').addEventListener('click',()=>M.on?M.stop():M.start(false));
 $('mNew').addEventListener('click',()=>{M.stop();M.start(true)});
 $('live').addEventListener('click',()=>{if($('mAuto').checked&&!M.on)M.start(true)});
+try{$('mAuto').checked=localStorage.getItem('coach-music-auto')==='1'}catch(e){}
+$('mAuto').addEventListener('change',()=>{try{localStorage.setItem('coach-music-auto',$('mAuto').checked?'1':'0')}catch(e){}});
 
 // ---- history ----
 function logHist(){const p=prog(),P=PLAN[day],L=store.get('coach-hist2',[]),k=today()+'-'+day;
