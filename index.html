@@ -244,6 +244,7 @@ td.bad{color:var(--warn)}td.ok{color:var(--ok)}
 .ex.done .n{background:var(--gold);border-color:var(--gold);color:#16120a}
 .ex{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s}
 .list.sorting .ex{will-change:transform}
+#list,#list *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .ex.lift{position:relative;z-index:5;transition:box-shadow .2s,border-color .2s;border-color:var(--gold);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 0 1px rgba(200,169,106,.35)}
 .reord{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:12.5px;color:var(--mut)}
 .reord button{background:none;border:0;padding:6px 0;color:var(--gold);font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
@@ -400,7 +401,7 @@ function render(){const P=PLAN[day],p=prog();if(skip(ex()))cur=firstOpen();
  function start(b,y){hold=null;const items=[...L.querySelectorAll('.ex')];if(items.length<2)return;
   const rects=items.map(el=>{const r=el.getBoundingClientRect();return{el,top:pageY(r.top),h:r.height}});
   const gap=rects.length>1?rects[1].top-rects[0].top-rects[0].h:10;
-  drag={b,items,rects,gap,from:items.indexOf(b),to:items.indexOf(b),y0:pageY(y),y:y};
+  drag={b,items,rects,gap,from:items.indexOf(b),to:items.indexOf(b),y0:pageY(y),y:y};try{getSelection().removeAllRanges()}catch(_){}
   L.classList.add('sorting');b.classList.add('lift');b.style.transform='scale(1.03)';
   try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
   tick()}
@@ -420,6 +421,8 @@ function render(){const P=PLAN[day],p=prog();if(skip(ex()))cur=firstOpen();
  window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
  L.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
  L.addEventListener('contextmenu',e=>{if(drag||hold)e.preventDefault()});
+ L.addEventListener('selectstart',e=>e.preventDefault());
+ L.addEventListener('touchstart',()=>{},{passive:true});
  L.addEventListener('click',e=>{if(suppress){e.stopImmediatePropagation();e.preventDefault()}},true);
  $('resetOrder').addEventListener('click',()=>{if(running)return;const P=PLAN[day],by=new Map(P.x.map(e=>[e[0],e]));reorder(DEF[day].map(n=>by.get(n)).filter(Boolean))});
 })();
