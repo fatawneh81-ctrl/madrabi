@@ -471,6 +471,7 @@ function greet(){const n=($('myName').value||'').trim(),e=ex(),t=total(e),k=(pro
  const part=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  return `${part}${n?', '+n:''}. Today is ${PLAN[day].t}. Let's begin with ${e[0]}. Set ${Math.min(k+1,t)} of ${t}, target ${e[2].replace('-',' to ')} reps.`}
 try{$('myName').value=localStorage.getItem('coach-name')||''}catch(e){}
+try{const qn=new URLSearchParams(location.search).get('name');if(qn){$('myName').value=qn.trim().slice(0,24);localStorage.setItem('coach-name',$('myName').value)}}catch(e){}
 $('myName').addEventListener('input',()=>{try{localStorage.setItem('coach-name',$('myName').value.trim())}catch(e){}});
 $('live').addEventListener('click',async()=>{
  say(greet());
