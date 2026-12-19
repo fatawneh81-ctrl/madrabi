@@ -150,7 +150,7 @@ td.bad{color:var(--red)}td.ok{color:var(--ok)}
     <label>الدقة <select id="acc"><option value="1">دقيق</option><option value="0">سريع</option></select></label>
     <label><input type="checkbox" id="voice" checked> عدّ بالصوت</label>
     <label>الكاميرا <select id="camSel"><option value="user">الأمامية</option><option value="environment">الخلفية</option></select></label>
-    <label>نهاية المجموعة بعد <select id="idle"><option value="6">٦ ثواني</option><option value="8" selected>٨ ثواني</option><option value="12">١٢ ثانية</option></select> توقّف</label>
+    <label>نهاية المجموعة بعد <select id="idle"><option value="5" selected>٥ ثواني</option><option value="8">٨ ثواني</option><option value="12">١٢ ثانية</option></select> توقّف</label>
   </div>
   <table><thead><tr><th>#</th><th>المدى</th><th>الزمن</th><th>ملاحظة</th></tr></thead><tbody id="log"></tbody></table>
 </div>
@@ -330,7 +330,7 @@ function onRes(res){if(!running)return;
  const r=rule(),M=measure(r,lm);draw(lm,M,r);
  if(Math.min(...M.need.map(p=>p.v))<.45){cue('تأكد إن الجزء الشغّال ظاهر بالإطار');return}
  step(M,r);
- if(mode==='live'&&S.reps.length&&S.state==='start'&&now()-S.lastMove>(+$('idle').value||8)){finishSet();reset();setOv()}}
+ if(mode==='live'&&S.reps.length&&S.state==='start'&&now()-S.lastMove>(+$('idle').value||5)){finishSet();reset();setOv()}}
 
 function draw(lm,M,r){const W=cv.width,H=cv.height,lw=Math.max(3,W/180);
  ctx.lineWidth=lw;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineCap='round';
