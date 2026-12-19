@@ -376,7 +376,7 @@ function rep(r){const dn=r.w<r.s,good=dn?S.ext<=r.g:S.ext>=r.g,iss=[...S.issues]
 // ---- recording a set ----
 let wake=null;
 function setOv(){const e=ex(),n=(prog()[cur]||[]).length,t=total(e);$('setOv').innerHTML='';const sp=document.createElement('span');
- sp.textContent=n>=t?e[0]+' · خلص':`${e[0]} · المجموعة ${n+1} من ${t} · الهدف ${e[2]}`;$('setOv').appendChild(sp)}
+ const nm=document.createElement('bdi');nm.textContent=e[0];sp.append(nm,document.createElement('br'),n>=t?'خلص':`المجموعة ${n+1} من ${t} · الهدف ${e[2]}`);$('setOv').appendChild(sp)}
 async function begin(m,src){msg('');endRest();stop(true);reset();
  try{await getPose()}catch(e){return}
  mode=m;vid=document.createElement('video');vid.playsInline=true;vid.muted=true;
